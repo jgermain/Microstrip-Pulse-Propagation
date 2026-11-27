@@ -24,7 +24,7 @@ Beyond generating the required results, a major focus was **numerical verificati
 
 ### Fourier Transform of the Input Pulse
 
-The input is a rectangular pulse with amplitude \(A=1\) V and duration \(t_0=100\) ps.
+The input is a rectangular pulse with amplitude A=1 V and duration t_0=100 ps.
 
 Its Fourier transform is:
 
