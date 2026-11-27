@@ -1,2 +1,310 @@
-# Microstrip-Pulse-Propagation
-Modeled a 100 ps digital pulse propagating through a lossy microstrip line in MATLAB. Derived its Fourier transform, analyzed impedance and frequency-dependent losses, verified numerical accuracy, and evaluated signal distortion and intersymbol interference using a three-bit eye diagram.
+
+# Digital Pulse Propagation Along a Lossy Microstrip Transmission Line
+
+**MATLAB | Microwave Engineering | Fourier Analysis | Signal Integrity**
+
+## Overview
+
+How does a microstrip transmission line change a digital pulse as it travels?
+
+This project investigates the propagation and distortion of a **1 V, 100 ps rectangular pulse** along a semi-infinite microstrip transmission line. Using analytical Fourier transforms and frequency-dependent microstrip models implemented in MATLAB, the project examines how attenuation and dispersion affect signal integrity.
+
+The simulation includes:
+
+- Characteristic impedance over 0–100 GHz
+- Conductor, dielectric, and total attenuation
+- Frequency-dependent phase constant and propagation
+- Pulse propagation at 1, 5, 10, 20, and 40 cm
+- Lossy versus lossless propagation comparisons
+- Three-bit eye diagram and optimal sampling-time calculation
+
+Beyond generating the required results, a major focus was **numerical verification and engineering decision-making**, including selecting appropriate bandwidth, frequency resolution, and time steps to distinguish numerical artifacts from physical signal distortion.
+
+## Methodology
+
+### Fourier Transform of the Input Pulse
+
+The input is a rectangular pulse with amplitude \(A=1\) V and duration \(t_0=100\) ps.
+
+Its Fourier transform is:
+
+$$
+V(f)=At_0\,\mathrm{sinc}(ft_0)e^{-j\pi ft_0}
+$$
+
+The pulse is reconstructed numerically using the inverse Fourier transform:
+
+$$
+v(t)=\int_{-\infty}^{\infty}V(f)e^{j2\pi ft}\,df
+$$
+
+MATLAB's `trapz` function evaluates the integral over a finite frequency range.
+
+### Transmission Line Model
+
+The propagation constant is defined as:
+
+$$
+\gamma(f)=\alpha(f)+j\beta(f)
+$$
+
+where:
+
+- \(\alpha(f)\) represents conductor and dielectric attenuation.
+- \(\beta(f)\) represents the frequency-dependent phase constant.
+
+For a semi-infinite transmission line, the transfer function is:
+
+$$
+H(f,z)=e^{-\gamma(f)z}
+$$
+
+The output voltage is calculated using:
+
+$$
+v(t,z)=\int_{-\infty}^{\infty}
+V(f)H(f,z)e^{j2\pi ft}\,df
+$$
+
+The simulation uses the microstrip CAD equations supplied in the course project to determine the frequency-dependent line parameters.
+
+## Simulation Results
+
+### 1. Fourier Reconstruction
+
+The analytical Fourier transform was used to reconstruct the original rectangular pulse numerically.
+
+![Original and Reconstructed Pulse](Images/Fourier_Transform_Pulse.png)
+
+The reconstructed waveform closely matches the original pulse, with oscillations near its discontinuities caused by the **Gibbs phenomenon**.
+
+This was an important initial verification before introducing the transmission line transfer function.
+
+### 2. Characteristic Impedance vs. Frequency
+
+The microstrip characteristic impedance was calculated over 0–100 GHz.
+
+![Characteristic Impedance](Images/Z_vs_f.png)
+
+**Key results:**
+
+- At 0.01 GHz: approximately **50.02 Ω**
+- At 100 GHz: approximately **62.53 Ω**
+- The frequency-dependent increase reflects the changing effective permittivity predicted by the assigned microstrip model.
+
+The low-frequency result agrees closely with the 50 Ω reference specified in the assignment.
+
+### 3. Conductor and Dielectric Attenuation
+
+The total attenuation was calculated as the sum of conductor and dielectric losses:
+
+$$
+\alpha(f)=\alpha_c(f)+\alpha_d(f)
+$$
+
+![Transmission Line Attenuation](Images/a_vs_f.png)
+
+At 100 GHz:
+
+| Attenuation Component | Calculated Value |
+|---|---|
+| Conductor attenuation | 0.97 Np/m |
+| Dielectric attenuation | 1.37 Np/m |
+| Total attenuation | 2.34 Np/m |
+
+Both loss mechanisms increase with frequency, although their frequency dependencies differ.
+
+### 4. Pulse Propagation
+
+The output waveform was calculated at five distances:
+
+**1 cm, 5 cm, 10 cm, 20 cm, and 40 cm.**
+
+#### Propagation With Losses
+
+![Lossy Pulse Propagation](Images/Pulse_vs_z_lossy.png)
+
+#### Propagation Without Losses
+
+![Lossless Pulse Propagation](Images/Pulse_vs_z_lossless.png)
+
+The lossless model removes conductor and dielectric attenuation while preserving frequency-dependent dispersion.
+
+This distinction is important because **a lossless transmission line does not necessarily produce distortion-free propagation**.
+
+#### Direct Comparison
+
+![Lossy vs. Lossless Propagation](Images/Pulse_vs_z_Comparison.png)
+
+Comparing these responses helps distinguish waveform changes associated with attenuation from those caused by frequency-dependent phase propagation.
+
+For the selected geometry and distances, the simulated responses are strongly influenced by dispersion, while attenuation produces comparatively smaller changes in the plotted pulse shapes.
+
+### 5. Three-Bit Eye Diagram
+
+A three-bit eye diagram was constructed at **z = 10 cm** using all eight possible binary combinations.
+
+Each sequence was generated by superimposing the received responses of three consecutive rectangular pulses.
+
+![Three-Bit Eye Diagram](Images/Eye_Diagram.png)
+
+To identify an appropriate sampling instant, the program evaluates the worst-case vertical eye opening:
+
+$$
+E(t)=\min(V_1(t))-\max(V_0(t))
+$$
+
+where the two groups correspond to sequences with a middle bit of 1 or 0.
+
+The sampling time is selected by maximizing this opening within the middle bit interval.
+
+**Calculated results:**
+
+| Parameter | Result |
+|---|---|
+| Bit duration | 100 ps |
+| Nominal bit rate | 10 Gb/s |
+| Observation distance | 10 cm |
+| Optimal sampling time | 30 ps |
+| Maximum eye opening | 0.978 V |
+
+The optimal sampling time differs from the nominal 50 ps midpoint.
+
+These results illustrate how transmission-line distortion can influence receiver sampling decisions.
+
+The calculated optimum is based on the eight simulated three-bit sequences and maximum vertical eye opening; random noise, jitter, and longer bit histories were not modeled.
+
+## Numerical Verification and Engineering Decisions
+
+A major part of this project involved investigating how numerical choices affect the reliability of the reconstructed waveforms.
+
+### Integration Bandwidth
+
+The pulse's characteristic frequency is:
+
+$$
+f_{\mathrm{pulse}}=\frac{1}{t_0}=10\ \mathrm{GHz}
+$$
+
+The integration bandwidth was selected as **±100 GHz**, or ten times this characteristic frequency, consistent with the assigned 0–100 GHz microstrip analysis range.
+
+Experiments with larger bandwidths helped illustrate how including higher-frequency components affects the reconstruction of sharp pulse edges.
+
+### Frequency Resolution
+
+The simulation uses **10,001 frequency samples** across the −100 to +100 GHz integration interval, corresponding to a frequency spacing of 20 MHz.
+
+A comparison using 20,001 samples produced no visually discernible change in the 40 cm response, supporting numerical convergence with respect to frequency spacing.
+
+### Time Resolution
+
+The simulation uses ten time samples per period of the highest included frequency:
+
+$$
+\Delta t=\frac{1}{10f_{\max}}
+$$
+
+For \(f_{\max}=100\) GHz, this gives:
+
+$$
+\Delta t=1\ \mathrm{ps}
+$$
+
+During development, insufficient time resolution caused a reconstructed pulse to appear more rounded than expected. Refining the time step helped distinguish plotting limitations from actual waveform distortion.
+
+### Ideal Transmission Line Verification
+
+An additional verification case removed both attenuation and dispersion by setting:
+
+$$
+\alpha(f)=0
+$$
+
+and
+
+$$
+\varepsilon_{\mathrm{eff}}(f)
+=
+\varepsilon_{\mathrm{eff}}(0)
+$$
+
+Under these conditions, the pulse propagates at a constant phase velocity without changing shape or amplitude, apart from finite-bandwidth Gibbs ringing.
+
+The numerical response reproduced this expected behavior.
+
+### Independent Reference Comparison
+
+The simulation was also tested using a separate set of microstrip parameters provided in the course notes.
+
+The resulting waveform showed qualitative agreement with the reference pulse-propagation results, providing an additional check of the numerical implementation.
+
+The comparison was based on waveform characteristics rather than a quantified numerical error.
+
+## Practical Applications
+
+Although this project focuses on an idealized semi-infinite microstrip line, the underlying concepts are relevant to several engineering applications.
+
+### High-Speed Digital Interconnects
+
+High-speed PCB traces used in data-center computing, networking hardware, and digital communication systems must preserve signal integrity as signaling rates increase.
+
+Frequency-dependent attenuation and dispersion can cause waveform distortion and intersymbol interference, reducing receiver timing and voltage margins.
+
+### RF and Microwave Systems
+
+Similar propagation effects matter in wideband RF systems, where transmission-line and interconnect behavior can affect signal amplitude, phase, and waveform fidelity.
+
+Understanding these effects is useful when designing, integrating, and troubleshooting RF receiver chains and high-frequency hardware.
+
+### Potential Mitigation Techniques
+
+Practical systems may reduce these effects through:
+
+- Shorter transmission-line lengths
+- Lower-loss dielectric materials
+- Appropriate impedance control
+- Transmitter pre-emphasis or feed-forward equalization
+- Receiver equalization, such as CTLE or DFE
+
+These techniques were not implemented in this simulation but provide context for how similar signal-integrity problems are addressed in real systems.
+
+## Repository Contents
+
+```text
+microstrip-pulse-propagation/
+├── README.md
+├── Digital_Pulse_Simulation(1).m
+├── Microstrip_Pulse_Propagation_Figures_Anchored.pdf
+└── Images/
+    ├── Fourier_Transform_Pulse.png
+    ├── Z_vs_f.png
+    ├── a_vs_f.png
+    ├── Pulse_vs_z_lossy.png
+    ├── Pulse_vs_z_lossless.png
+    ├── Pulse_vs_z_Comparison.png
+    └── Eye_Diagram.png
+```
+
+## Running the Simulation
+
+1. Download or clone this repository.
+2. Open `Digital_Pulse_Simulation(1).m` in MATLAB.
+3. Adjust the physical parameters or numerical settings if desired.
+4. Run the script to generate the frequency-domain, time-domain, and eye-diagram results.
+
+The implementation uses MATLAB functions including `sinc`, `interp1`, `trapz`, and `tiledlayout`.
+
+## Full Technical Report
+
+For the complete mathematical derivation, microstrip CAD equations, numerical methodology, verification, and discussion, see:
+
+**[Digital Pulse Propagation Along a Lossy Microstrip Transmission Line — Full Report](Microstrip_Pulse_Propagation_Figures_Anchored.pdf)**
+
+The report contains the complete MATLAB implementation in its appendix.
+
+## Author
+
+**Josiah Germain**  
+Electrical Engineering — University of Houston
+
+Developed as part of ECE 5317/6351 Microwave Engineering, Fall 2026.
