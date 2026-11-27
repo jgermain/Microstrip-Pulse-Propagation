@@ -212,25 +212,21 @@ $$
 
 During development, insufficient time resolution caused a reconstructed pulse to appear more rounded than expected. Refining the time step helped distinguish plotting limitations from actual waveform distortion.
 
+
 ### Ideal Transmission Line Verification
 
 An additional verification case removed both attenuation and dispersion by setting:
 
-$$
-\alpha(f)=0
-$$
+$$\alpha(f) = 0$$
 
-and
+and assuming a frequency-independent effective permittivity:
 
-$$
-\varepsilon_{\mathrm{eff}}(f)
-=
-\varepsilon_{\mathrm{eff}}(0)
-$$
+$$\varepsilon_{\mathrm{eff}}(f) = \varepsilon_{\mathrm{eff}}(0)$$
 
 Under these conditions, the pulse propagates at a constant phase velocity without changing shape or amplitude, apart from finite-bandwidth Gibbs ringing.
 
 The numerical response reproduced this expected behavior.
+
 
 ### Independent Reference Comparison
 
@@ -298,7 +294,7 @@ The implementation uses MATLAB functions including `sinc`, `interp1`, `trapz`, a
 
 For the complete mathematical derivation, microstrip CAD equations, numerical methodology, verification, and discussion, see:
 
-**[Digital Pulse Propagation Along a Lossy Microstrip Transmission Line — Full Report](Microstrip_Pulse_Propagation_Figures_Anchored.pdf)**
+**[Digital Pulse Propagation Along a Lossy Microstrip Transmission Line — Full Report](Frequency_Dependent_Distortion_of_a_Digital_Pulseon_a_Lossy_Microstrip_Transmission_Line.pdf)**
 
 The report contains the complete MATLAB implementation in its appendix.
 
